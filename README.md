@@ -1,117 +1,67 @@
-# GeoPulse: Retail Performance Dashboard
+# CareFlow – Member 3: Analytics Engineer
 
-An analysis of hourly retail performance across 10 store locations, summarised as a KPI dashboard with business recommendations on staffing, promotions and cross-selling.
-
-**Data period:** 01 Jan 2025 – 30 Jan 2025 | **Locations:** 10 | **Records:** 7,200 hourly rows
-
----
-
-## Headline results
-
-| KPI | Value |
-|---|---|
-| Total revenue | ₹4.96 Cr |
-| Total footfall | 143,911 visitors |
-| Transactions | 43,042 |
-| Conversion rate | 29.9% |
-| Average transaction value | ₹1,153 |
-| Revenue per visitor | ₹344.77 |
-
-**Key takeaways**
-- **Top location:** Gajuwaka Market Hub (₹1.25 Cr).
-- **Peak revenue hour:** 19:00 (₹0.58 Cr).
-- **Top category:** Electronics.
-
-### Top 5 locations by revenue
-
-| Rank | Location | Revenue |
-|---|---|---|
-| 1 | Gajuwaka Market Hub | ₹1.25 Cr |
-| 2 | NAD Market Point | ₹1.09 Cr |
-| 3 | Jagadamba Retail Point | ₹0.78 Cr |
-| 4 | Dwaraka Retail Point | ₹0.51 Cr |
-| 5 | RK Beach Retail Hub | ₹0.39 Cr |
-
-## Recommended actions
-
-1. Schedule staffing and promotions around the evening peak hours.
-2. Study high-performing locations and replicate their effective practices.
-3. At high-footfall locations, investigate conversion and basket value.
-4. Use category transaction value to guide cross-selling.
-5. Treat weather patterns as descriptive, not causal.
-
-## Dashboard preview
-
-![Dashboard](images/dashboard.png)
-
-The full review deck is in [`reports/`](reports/).
-
----
+This folder contains the Analytics Engineer contribution for the CareFlow Clinical Pathway Process Mining project.
 
 ## Dataset
+- **Patients:** 2,000
+- **Events:** 13,548
+- **Format:** CSV
+- **Synthetic data:** All records are generated for academic demonstration. They are not real patient records and contain no real patient identifiers.
 
-Hourly records per location. See [`data/data_dictionary.md`](data/data_dictionary.md) for column definitions.
+## Member 3 responsibilities completed
+1. Transition-time analysis between consecutive hospital activities.
+2. Bottleneck ranking using average, median, 90th percentile and maximum transition times.
+3. Repeated Triage detection, including Triage occurring after X-Ray.
+4. Conformance checking against the expected pathway:
+   `Triage → Doctor Consultation → Blood Test → X-Ray → Treatment → Discharge`
+5. KPI validation and department/severity breakdown.
 
-- 7,200 rows (10 locations × 30 days × 24 hours)
-- 0 missing values
-- 0 exact duplicate rows
-
-## Methodology
-
-**Data preparation:** Validated completeness and duplicates, then derived hour of day, conversion rate, average transaction value and revenue per visitor.
-
-**Analysis:** Compared revenue by date, location, category and hour, then translated the patterns into operational recommendations.
-
-### KPI definitions
-
-| KPI | Formula | Note |
-|---|---|---|
-| Conversion rate | Total transactions ÷ total footfall | Uses aggregate totals, **not** the average of hourly rates |
-| Average transaction value | Total revenue ÷ total transactions | |
-| Revenue per visitor | Total revenue ÷ total footfall | |
-
-## Limitations
-
-- Only 30 days of data, so seasonality cannot be assessed.
-- No product-level, customer-level or cost data, so profitability cannot be analysed.
-- Currency is not specified in the source data; ₹ is a display assumption.
-- Weather associations are correlational and do not prove causation.
-
-## Project structure
-
-```
-geopulse/
-├── README.md
-├── LICENSE
+## Folder structure
+```text
+CareFlow_Member3/
+├── data/
+│   ├── hospital_event_log.csv
+│   └── patient_master.csv
+├── outputs/
+│   ├── bottleneck_ranking.csv
+│   ├── department_severity_kpis.csv
+│   ├── patient_conformance_results.csv
+│   ├── project_kpi_summary.csv
+│   └── transition_time_analysis.csv
+├── src/
+│   └── member3_analytics.py
 ├── requirements.txt
-├── .gitignore
-├── data/                # dataset (or sample) + data_dictionary.md
-├── notebooks/           # cleaning, EDA, KPI calculation
-├── src/                 # reusable analysis code
-├── dashboard/           # dashboard source / exports
-├── reports/             # review deck (.pptx / .pdf)
-└── images/              # screenshots used in this README
+└── README.md
 ```
 
-## Getting started
-
+## Run the analysis
+Install dependencies:
 ```bash
-git clone https://github.com/<your-username>/geopulse.git
-cd geopulse
 pip install -r requirements.txt
 ```
+From the `CareFlow_Member3` folder:
+```bash
+python src/member3_analytics.py
+```
+The script reads `data/hospital_event_log.csv` and regenerates the main analytics outputs in `outputs/`.
 
-Then run the notebooks in `notebooks/` in order, or launch the dashboard from `dashboard/`.
+## Dataset columns
+### hospital_event_log.csv
+- `Case_ID`: unique synthetic patient visit/case identifier
+- `Activity`: hospital activity
+- `Timestamp`: timestamp when the activity starts
+- `Event_Order`: event sequence number within the case
+- `Department`, `Age`, `Gender`, `Severity`: synthetic case attributes
 
-## Tech stack
+### patient_master.csv
+One row per patient visit, including demographic fields and flags describing the generated process path.
 
-<!-- Replace with the tools you actually used -->
-Python, pandas, matplotlib / plotly, Jupyter
+## Important interpretation
+- A repeated Triage case is a case where Triage occurs more than once.
+- A post-X-Ray Triage case is a case where Triage appears after the X-Ray event.
+- A case is marked conforming only when its complete activity sequence exactly matches the expected pathway. Therefore, a Triage loopback or skipped Blood Test is non-conforming.
+- Transition time is the elapsed time between the start timestamp of one activity and the start timestamp of the next activity. It is an elapsed waiting/flow interval, not a direct measurement of staff service duration.
+- The generator intentionally creates a Triage loopback in approximately 40% of cases to model the project problem statement. The realized percentage is reported in the KPI file.
 
-## License
-
-Released under the [MIT License](LICENSE).
-
-## Author
-
-**<Your Name>**: [LinkedIn](https://linkedin.com/in/<your-handle>) · [GitHub](https://github.com/<your-username>)
+## Reproducibility
+The included dataset was generated with a fixed random seed. The CSVs are synthetic and intended for process-mining/analytics demonstrations, not clinical decision-making.
